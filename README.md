@@ -1,65 +1,77 @@
 # OpenTubeX AUR packages
 
-This repository is the source of truth for the
-[`opentubex`](https://aur.archlinux.org/packages/opentubex),
-[`opentubex-bin`](https://aur.archlinux.org/packages/opentubex-bin),
-[`opentubex-nightly-bin`](https://aur.archlinux.org/packages/opentubex-nightly-bin),
-and [`opentubex-git`](https://aur.archlinux.org/packages/opentubex-git) AUR packages.
+The source of the OpenTubeX packages in the Arch User Repository, for `x86_64`
+and `aarch64`. The publish workflow copies them to the AUR, so change them here
+rather than on the AUR.
 
-`opentubex-nightly-bin` follows the nightly channel for x86_64 and aarch64,
-including stable releases when they are published. It replaces the stable
-package and uses the same application data. Install it with
-`paru -S opentubex-nightly-bin`.
+For a signed binary repository that pacman updates directly, see
+[arch.opentubex.org](https://arch.opentubex.org).
 
-`opentubex-git` builds from the application's current default branch using the
-system Electron. Its recipe, launcher, desktop file, and `.SRCINFO` are maintained
-here and copied to AUR by the publish workflow. Install it with
-`paru -S opentubex-git`.
+## Install
 
-## How publishing works
+Install one of the packages below with an AUR helper, for example:
 
-After an OpenTubeX release finishes uploading its assets, the application
-repository sends an `opentubex-release` repository dispatch containing the
-release tag. Nightly releases send `opentubex-nightly` after both supported
-DEB assets are publicly available. The publish workflow then:
+```sh
+paru -S opentubex-bin
+```
 
-1. starts with the package files tracked in this repository;
-2. updates release packages' `pkgver`, resets `pkgrel` to 1 when the version
-   changes, refreshes release checksums, and regenerates `.SRCINFO` files.
-   A package that already has a newer version keeps it, so a replayed or
-   manual run cannot downgrade it;
-3. commits that release metadata back to this repository;
-4. copies the resulting files to AUR and publishes each package when its
-   files changed.
+## Channels
 
-Stable releases publish all four packages, so nightly users receive the stable
-release too. The `opentubex-git` recipe keeps its Git-derived version, package
-release number, and checksums. Nightly releases update only `opentubex-nightly-bin`.
-Changes to `opentubex-git/` pushed to `main` publish that package immediately,
-without waiting for a release.
+| Package                                                                             | Contents                                                                           |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [`opentubex`](https://aur.archlinux.org/packages/opentubex)                         | The latest release, built from source with the system Electron                     |
+| [`opentubex-bin`](https://aur.archlinux.org/packages/opentubex-bin)                 | The latest release, from the official `.deb`                                       |
+| [`opentubex-nightly-bin`](https://aur.archlinux.org/packages/opentubex-nightly-bin) | The latest nightly, or the latest release if it is newer, from the official `.deb` |
+| [`opentubex-git`](https://aur.archlinux.org/packages/opentubex-git)                 | The current `development` branch, built with the system Electron                   |
 
-The nightly package uses epoch `1` and versions such as `0.36.0.nightly.2111`
-for tag `v0.36.0-nightly-2111`, or `0.36.0` for tag `v0.36.0-beta`.
-Nightlies are built after the release they are numbered after, so Arch sorts
-`0.36.0.nightly.2111` between the `0.36.0` and `0.36.1` releases. Nightly users
-receive each stable release and then the nightlies that follow it. The epoch
-comes from an earlier version format and must stay.
+Only one of them can be installed at a time, and they all use the same data.
 
-This means package-specific changes, such as updating the system Electron
-dependency and launcher in `opentubex`, can be developed here before a release.
-The next release will retain those changes while refreshing its versioned
-metadata.
+`opentubex-nightly-bin` turns nightly tag `v0.36.0-nightly-2111` into version
+`1:0.36.0.nightly.2111` and release tag `v0.36.0-beta` into `1:0.36.0`. A
+nightly is built after the release it is numbered after, so pacman sorts it
+between `0.36.0` and `0.36.1`. The epoch comes from an older version format and
+has to stay.
 
-The workflow can also be run manually with a beta or nightly release tag.
-If no tag is given, it publishes the latest stable OpenTubeX release.
+## Publishing
+
+When a release or nightly in
+[OpenTubeX/OpenTubeX](https://github.com/OpenTubeX/OpenTubeX) has uploaded its
+packages, it sends this repository an `opentubex-release` or `opentubex-nightly`
+dispatch with the tag. The **Publish AUR packages** workflow then:
+
+1. updates `pkgver`, `pkgrel`, and the checksums of the affected packages and
+   regenerates their `.SRCINFO`. A package that already has a newer version
+   keeps it;
+2. commits the changes to `main`;
+3. pushes every package whose files changed to the AUR.
+
+A release updates `opentubex`, `opentubex-bin`, and `opentubex-nightly-bin`, and
+a nightly only updates `opentubex-nightly-bin`. `opentubex-git` keeps its
+version from Git, and the workflow publishes it whenever `opentubex-git/`
+changes on `main`.
+
+Packaging changes, such as a new Electron version for `opentubex`, can land here
+before a release. The next release keeps them and only updates the version and
+checksums.
+
+You can also run the workflow manually with a release or nightly tag. Without a
+tag it publishes the latest release.
 
 ## Maintainer setup
 
-Add the SSH private key authorized to publish all four AUR packages as the
-`AUR_SSH_PRIVATE_KEY` repository secret. The OpenTubeX application repository's
-`PUSH_TOKEN` must also have write access to this repository so it can send the
-cross-repository dispatch.
+- The `AUR_SSH_PRIVATE_KEY` secret holds an SSH key whose AUR account maintains
+  or co-maintains all four packages.
+- The `PUSH_TOKEN` secret in OpenTubeX/OpenTubeX needs write access to this
+  repository to send the dispatches.
 
-The first nightly publish creates the AUR package if the key's account can
-register `opentubex-nightly-bin`. If it already exists, that account must be
-its maintainer or co-maintainer.
+## Tests
+
+The **Test** workflow checks the publish script and builds the packages in an
+Arch Linux container on every push and pull request. Run the tests as a regular
+user, because makepkg refuses to run as root:
+
+```sh
+python -I tests/publish.py
+bash tests/package.sh
+bash tests/build.sh
+```
