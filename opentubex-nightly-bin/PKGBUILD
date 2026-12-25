@@ -32,8 +32,6 @@ source_aarch64=("${pkgname}-${pkgver}-arm64.deb"::"$_ghurl/releases/download/${_
 
 package() {
     bsdtar -xf data.tar.* -C "$pkgdir"
-    # The deb can carry group- and world-writable modes; never install those.
-    chmod -R u=rwX,go=rX "$pkgdir"
     install -d "$pkgdir/usr/bin"
     ln -s "/opt/OpenTubeX/$_pkgname" "$pkgdir/usr/bin/$_pkgname"
 }
