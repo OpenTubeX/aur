@@ -4,7 +4,7 @@ _pkgname=opentubex
 _ghurl='https://github.com/OpenTubeX/OpenTubeX'
 pkgname=${_pkgname}-nightly-bin
 pkgver=0.39.1.nightly.4651
-pkgrel=1
+pkgrel=2
 # Nightlies follow the release they are numbered after, so 0.37.0.nightly.2527
 # sorts between 0.37.0 and 0.37.1. Earlier versions of this package used epoch 1.
 epoch=1
@@ -20,7 +20,7 @@ arch=('x86_64' 'aarch64')
 url='https://opentubex.org'
 license=('AGPL-3.0-or-later')
 options=('!strip')
-depends=('ttf-liberation' 'alsa-lib' 'at-spi2-core' 'gtk3' 'libnotify' 'libsecret' 'libxss'
+depends=('ttf-liberation' 'alsa-lib' 'at-spi2-core' 'gtk3' 'libgcc' 'libnotify' 'libsecret' 'libxss'
          'libxtst' 'nss' 'util-linux-libs' 'xdg-utils')
 optdepends=('ffmpeg: Use the system FFmpeg when installed before first launch; configurable later in Settings'
             'yt-dlp: Use the system yt-dlp when installed before first launch; configurable later in Settings')
