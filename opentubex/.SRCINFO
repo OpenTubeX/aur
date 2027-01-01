@@ -18,7 +18,7 @@ pkgbase = opentubex
 	source = opentubex.desktop
 	source = opentubex.sh
 	sha256sums = 1dd8c913f41cdd985434c53e1d63f3800758767cfdaadf4e0016dbcb2698e92a
-	sha256sums = 70ef7749ceb85a37945e69eef29933cc48114e420f795f682d0031e74455dba2
+	sha256sums = 780f4c2103f741820ac94038dd62cd8da2a4e357a37851d1c11c5ee513173597
 	sha256sums = 3a2c93778e402fdebea5f9791514d2fca2656c2942a8530e0a18881b150db4bb
 
 pkgname = opentubex
